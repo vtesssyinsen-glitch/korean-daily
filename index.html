@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#3b4ce2">
+<title>每日韩语 · 한국어 한 입</title>
+<style>
+  :root{
+    --bg:#f4f5fb;
+    --card:#ffffff;
+    --ink:#1c2233;
+    --sub:#6b7185;
+    --line:#e7e9f2;
+    --brand:#3b4ce2;
+    --brand-soft:#eef0ff;
+    --kr:#1c2233;
+    --ro:#8a63d2;
+    --zh:#41475a;
+    --good:#19a974;
+    --shadow:0 6px 24px rgba(28,34,51,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,"Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--ink);
+    line-height:1.5;-webkit-font-smoothing:antialiased;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:14px 14px 90px}
+
+  /* 顶部 */
+  header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--bg) 70%,rgba(244,245,251,0));padding:6px 0 10px}
+  .top{display:flex;align-items:center;justify-content:space-between}
+  .brand{font-weight:800;font-size:19px;letter-spacing:.2px}
+  .brand small{display:block;font-weight:600;font-size:11px;color:var(--sub);letter-spacing:2px}
+  .daypill{background:var(--brand);color:#fff;border:none;border-radius:999px;
+    font-size:12px;font-weight:700;padding:7px 12px;box-shadow:var(--shadow)}
+
+  /* 场景卡头 */
+  .scene-head{background:linear-gradient(135deg,#4a5cf0,#7b5ff0);color:#fff;border-radius:20px;
+    padding:18px 18px 16px;box-shadow:var(--shadow);margin-bottom:14px;position:relative;overflow:hidden}
+  .scene-head .emoji{font-size:34px;line-height:1}
+  .scene-head h1{margin:8px 0 2px;font-size:21px;font-weight:800}
+  .scene-head .krtitle{font-size:13px;opacity:.9;font-weight:600}
+  .scene-head .meta{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+  .tag{background:rgba(255,255,255,.18);border-radius:999px;font-size:11px;padding:4px 10px;font-weight:600}
+
+  /* 控制条 */
+  .controls{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+  .btn{border:none;border-radius:12px;font-weight:700;font-size:13px;padding:10px 12px;
+    background:var(--card);color:var(--ink);box-shadow:var(--shadow);display:flex;align-items:center;gap:6px}
+  .btn.primary{background:var(--brand);color:#fff}
+  .speed{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);font-weight:600}
+  .speed select{border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:12px;background:#fff;font-weight:700;color:var(--ink)}
+
+  /* 对话 */
+  .section-label{font-size:12px;color:var(--sub);font-weight:700;letter-spacing:1px;margin:18px 4px 8px}
+  .line{background:var(--card);border-radius:16px;padding:12px 13px;margin-bottom:10px;box-shadow:var(--shadow);
+    display:flex;gap:10px;align-items:flex-start}
+  .who{flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:13px;color:#fff;margin-top:2px}
+  .who.A{background:#3b4ce2}
+  .who.B{background:#e2683b}
+  .bubble{flex:1;min-width:0}
+  .kr{font-size:18px;font-weight:700;color:var(--kr);letter-spacing:.2px}
+  .ro{font-size:12.5px;color:var(--ro);font-weight:600;margin-top:2px}
+  .zh{font-size:13.5px;color:var(--zh);margin-top:3px}
+  .play{flex:0 0 auto;background:var(--brand-soft);border:none;color:var(--brand);width:38px;height:38px;border-radius:50%;
+    font-size:17px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+  .play.speaking{background:var(--brand);color:#fff;animation:pulse .9s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+
+  /* 单词 / 语法 */
+  .card{background:var(--card);border-radius:16px;padding:6px 14px;box-shadow:var(--shadow);margin-bottom:10px}
+  .vocab{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .vocab:last-child{border-bottom:none}
+  .vocab .vkr{font-size:16px;font-weight:700;min-width:0}
+  .vocab .vro{font-size:11.5px;color:var(--ro);font-weight:600}
+  .vocab .vzh{font-size:13px;color:var(--zh);margin-left:auto;text-align:right;flex:0 0 auto;max-width:48%}
+  .vplay{flex:0 0 auto;background:var(--brand-soft);border:none;color:var(--brand);width:32px;height:32px;border-radius:50%;font-size:14px}
+  .tip{background:#fff8ec;border:1px solid #ffe6bd;border-radius:16px;padding:13px 14px;margin-bottom:10px}
+  .tip b{color:#c97a12}
+  .tip p{margin:6px 0 0;font-size:13.5px;color:#5a4a30}
+
+  /* 底部导航 */
+  .navbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;max-width:560px;margin:0 auto}
+  .nav-btn{flex:1;border:none;border-radius:12px;padding:12px;font-weight:700;font-size:14px;background:var(--brand-soft);color:var(--brand)}
+  .nav-btn.today{flex:1.4;background:var(--brand);color:#fff}
+  .counter{font-size:12px;color:var(--sub);font-weight:700;white-space:nowrap}
+
+  .hint{font-size:11.5px;color:var(--sub);text-align:center;margin:14px 4px 0;line-height:1.7}
+  .warn{display:none;background:#fff2f2;border:1px solid #ffd0d0;color:#b3261e;border-radius:12px;padding:10px 12px;font-size:12.5px;margin-bottom:12px}
+
+  /* 顶部 Tab 切换 */
+  .tabs{display:flex;gap:6px;background:#e7e9f4;border-radius:14px;padding:4px;margin-top:10px}
+  .tab{flex:1;border:none;background:transparent;border-radius:11px;padding:9px;font-weight:700;font-size:13.5px;color:var(--sub)}
+  .tab.active{background:#fff;color:var(--brand);box-shadow:var(--shadow)}
+
+  /* 字母表 */
+  .alpha-intro{background:linear-gradient(135deg,#10a37f,#19c39a);color:#fff;border-radius:18px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+  .alpha-intro h2{margin:0 0 6px;font-size:18px}
+  .alpha-intro p{margin:0;font-size:13px;opacity:.95;line-height:1.6}
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:6px}
+  .cell{background:var(--card);border:none;border-radius:14px;padding:10px 4px 8px;box-shadow:var(--shadow);text-align:center;position:relative}
+  .cell .glyph{font-size:26px;font-weight:800;color:var(--ink);line-height:1.1}
+  .cell .cro{font-size:11px;color:var(--ro);font-weight:700;margin-top:3px}
+  .cell .cex{font-size:10.5px;color:var(--sub);margin-top:2px}
+  .cell.speaking{outline:2px solid var(--brand);outline-offset:-2px}
+  .cell.speaking .glyph{color:var(--brand)}
+  @media(max-width:380px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top">
+      <div class="brand">매일 한국어 <small>每日韩语 · 한 입</small></div>
+      <button class="daypill" id="dateBtn">今天</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" id="tabDaily">💬 每日场景</button>
+      <button class="tab" id="tabAlpha">한글 字母入门</button>
+    </div>
+  </header>
+
+  <div class="warn" id="ttsWarn">⚠️ 当前浏览器没有找到韩语语音。建议用手机系统自带浏览器（安卓 Chrome / 苹果 Safari），并确保系统已安装韩语语音包。</div>
+
+  <div id="viewDaily">
+  <div class="scene-head" id="sceneHead"></div>
+
+  <div class="controls">
+    <button class="btn primary" id="playAll">▶ 播放整段对话</button>
+    <button class="btn" id="stopBtn">⏹ 停止</button>
+    <div class="speed">语速
+      <select id="speedSel">
+        <option value="0.6">很慢</option>
+        <option value="0.75" selected>慢</option>
+        <option value="0.9">正常</option>
+        <option value="1">原速</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="section-label">💬 今日对话</div>
+  <div id="dialogue"></div>
+
+  <div class="section-label">📕 重点单词</div>
+  <div class="card" id="vocab"></div>
+
+  <div class="section-label">💡 语法 / 小贴士</div>
+  <div id="tips"></div>
+
+  <p class="hint">每天打开会自动换一个新场景 · 点 🔊 听发音 · 罗马音只是辅助，最终以听感为准<br>添加到主屏幕即可像 App 一样使用</p>
+  </div>
+
+  <div id="viewAlpha" style="display:none">
+    <div class="alpha-intro">
+      <h2>한글 · 韩文字母</h2>
+      <p>韩文是拼出来的：一个<b>辅音</b>配一个<b>元音</b>拼成一个字，比如 ㄱ(g)+ㅏ(a)=가(ga)。先把下面 19 个辅音、21 个元音的音认熟，看到字就能拼读，这是零基础最该先迈的一步。点每个格子可听发音。</p>
+    </div>
+    <div class="section-label">🅰️ 基本元音（10）</div>
+    <div class="grid" id="vowels"></div>
+    <div class="section-label">🅱️ 基本辅音（14）</div>
+    <div class="grid" id="cons"></div>
+    <div class="section-label">➕ 复合元音（11）</div>
+    <div class="grid" id="vowels2"></div>
+    <div class="section-label">➕ 紧音 / 送气音（5）</div>
+    <div class="grid" id="cons2"></div>
+    <p class="hint">辅音 ㅇ 放在字的开头不发音（只占位），放在收尾时读 -ng。<br>建议每天花 5 分钟把字母过一遍，配合上面的"每日场景"练拼读。</p>
+  </div>
+
+<div class="navbar" id="navbar">
+  <button class="nav-btn" id="prevBtn">‹ 上一天</button>
+  <span class="counter" id="counter"></span>
+  <button class="nav-btn today" id="todayBtn">回到今天</button>
+  <button class="nav-btn" id="nextBtn">下一天 ›</button>
+</div>
+
+<script>
+/* ============== 场景数据 ============== */
+const SCENES = [
+  {emoji:"👋", title:"打招呼", kr:"인사하기", tags:["最常用","见面/告别"],
+   dialogue:[
+     {who:"A", kr:"안녕하세요!", ro:"an-nyeong-ha-se-yo", zh:"你好！（您好）"},
+     {who:"B", kr:"안녕하세요! 만나서 반갑습니다.", ro:"an-nyeong-ha-se-yo! man-na-seo ban-gap-seum-ni-da", zh:"你好！很高兴见到你。"},
+     {who:"A", kr:"이름이 뭐예요?", ro:"i-reu-mi mwo-ye-yo", zh:"你叫什么名字？"},
+     {who:"B", kr:"저는 민준이에요.", ro:"jeo-neun min-jun-i-e-yo", zh:"我叫民俊。"},
+     {who:"A", kr:"잘 부탁해요. 또 봐요!", ro:"jal bu-ta-kae-yo. tto bwa-yo", zh:"请多关照。再见（回头见）！"}
+   ],
+   vocab:[
+     {kr:"안녕하세요", ro:"an-nyeong-ha-se-yo", zh:"你好"},
+     {kr:"이름", ro:"i-reum", zh:"名字"},
+     {kr:"반갑습니다", ro:"ban-gap-seum-ni-da", zh:"很高兴"},
+     {kr:"또 봐요", ro:"tto bwa-yo", zh:"回头见"}
+   ],
+   tips:[
+     {t:"敬语 ~요 / ~습니다", p:"韩语句尾加 ~요（口语礼貌）或 ~습니다（更正式）表示尊敬。对长辈、陌生人一定要用敬语，零基础先把 ~요 用熟。"},
+     {t:"안녕하세요 万能", p:"它既是“你好”也能用在白天任何时间，不分早中晚，是最该背的第一句。"}
+   ]},
+
+  {emoji:"🙋", title:"自我介绍", kr:"자기소개", tags:["开口必备"],
+   dialogue:[
+     {who:"A", kr:"처음 뵙겠습니다.", ro:"cheo-eum boep-get-seum-ni-da", zh:"初次见面。"},
+     {who:"B", kr:"저는 중국에서 왔어요.", ro:"jeo-neun jung-gu-ge-seo wa-sseo-yo", zh:"我来自中国。"},
+     {who:"A", kr:"한국어를 공부해요?", ro:"han-gu-geo-reul gong-bu-hae-yo", zh:"你在学韩语吗？"},
+     {who:"B", kr:"네, 조금 할 수 있어요.", ro:"ne, jo-geum hal su i-sseo-yo", zh:"是的，会一点。"},
+     {who:"A", kr:"발음이 정말 좋아요!", ro:"ba-reu-mi jeong-mal jo-a-yo", zh:"你的发音真好！"}
+   ],
+   vocab:[
+     {kr:"저", ro:"jeo", zh:"我（谦称）"},
+     {kr:"중국", ro:"jung-guk", zh:"中国"},
+     {kr:"한국어", ro:"han-gu-geo", zh:"韩语"},
+     {kr:"조금", ro:"jo-geum", zh:"一点点"},
+     {kr:"네 / 아니요", ro:"ne / a-ni-yo", zh:"是 / 不是"}
+   ],
+   tips:[
+     {t:"助词 ~에서 왔어요", p:"“从…来” = 地点 + 에서 왔어요。中国 → 중국에서 왔어요。"},
+     {t:"네 和 아니요", p:"네（ne）= 是，아니요（a-ni-yo）= 不是。注意“네”读音接近“内”。"}
+   ]},
+
+  {emoji:"☕", title:"咖啡厅点单", kr:"카페에서 주문하기", tags:["高频","实用"],
+   dialogue:[
+     {who:"A", kr:"어서 오세요. 주문하시겠어요?", ro:"eo-seo o-se-yo. ju-mun-ha-si-ge-sseo-yo", zh:"欢迎光临，要点单吗？"},
+     {who:"B", kr:"아메리카노 한 잔 주세요.", ro:"a-me-ri-ka-no han jan ju-se-yo", zh:"请给我一杯美式。"},
+     {who:"A", kr:"따뜻한 거요, 차가운 거요?", ro:"tta-tteu-tan geo-yo, cha-ga-un geo-yo", zh:"要热的还是冰的？"},
+     {who:"B", kr:"아이스로 주세요. 얼마예요?", ro:"a-i-seu-ro ju-se-yo. eol-ma-ye-yo", zh:"要冰的。多少钱？"},
+     {who:"A", kr:"사천 원이에요.", ro:"sa-cheon won-i-e-yo", zh:"四千韩元。"}
+   ],
+   vocab:[
+     {kr:"주세요", ro:"ju-se-yo", zh:"请给我"},
+     {kr:"한 잔", ro:"han jan", zh:"一杯"},
+     {kr:"따뜻하다", ro:"tta-tteu-ta-da", zh:"热的"},
+     {kr:"차갑다 / 아이스", ro:"cha-gap-da / a-i-seu", zh:"冰的"},
+     {kr:"얼마예요?", ro:"eol-ma-ye-yo", zh:"多少钱？"}
+   ],
+   tips:[
+     {t:"万能句：~ 주세요", p:"“请给我…”= 想要的东西 + 주세요。点餐、买东西、要东西全都能用，务必背熟。"},
+     {t:"얼마예요?", p:"问价格只要这一句。听数字是难点，可以让对方写下来或看屏幕。"}
+   ]},
+
+  {emoji:"🍚", title:"餐厅吃饭", kr:"식당에서", tags:["旅行必备"],
+   dialogue:[
+     {who:"A", kr:"몇 분이세요?", ro:"myeot bu-ni-se-yo", zh:"几位？"},
+     {who:"B", kr:"두 명이요. 메뉴 좀 주세요.", ro:"du myeong-i-yo. me-nyu jom ju-se-yo", zh:"两位。请给一下菜单。"},
+     {who:"A", kr:"이거 매워요?", ro:"i-geo mae-wo-yo", zh:"这个辣吗？"},
+     {who:"B", kr:"조금 매워요. 비빔밥 어때요?", ro:"jo-geum mae-wo-yo. bi-bim-bap eo-ttae-yo", zh:"有点辣。拌饭怎么样？"},
+     {who:"A", kr:"좋아요. 잘 먹겠습니다!", ro:"jo-a-yo. jal meok-get-seum-ni-da", zh:"好。我开动了（我要好好吃了）！"}
+   ],
+   vocab:[
+     {kr:"메뉴", ro:"me-nyu", zh:"菜单"},
+     {kr:"맵다 / 매워요", ro:"maep-da / mae-wo-yo", zh:"辣"},
+     {kr:"이거", ro:"i-geo", zh:"这个"},
+     {kr:"어때요?", ro:"eo-ttae-yo", zh:"怎么样？"},
+     {kr:"잘 먹겠습니다", ro:"jal meok-get-seum-ni-da", zh:"我开动了"}
+   ],
+   tips:[
+     {t:"이거 / 그거 / 저거", p:"这个 / 那个（近）/ 那个（远）。指着菜单说 “이거 주세요（要这个）” 最省事。"},
+     {t:"吃饭礼仪两句", p:"饭前说 잘 먹겠습니다，饭后说 잘 먹었습니다（吃饱了/谢谢款待）。"}
+   ]},
+
+  {emoji:"🛒", title:"便利店买东西", kr:"편의점에서", tags:["日常"],
+   dialogue:[
+     {who:"A", kr:"이거 얼마예요?", ro:"i-geo eol-ma-ye-yo", zh:"这个多少钱？"},
+     {who:"B", kr:"천오백 원이에요.", ro:"cheon-o-baek won-i-e-yo", zh:"一千五百韩元。"},
+     {who:"A", kr:"봉투 필요하세요?", ro:"bong-tu pi-ryo-ha-se-yo", zh:"需要袋子吗？"},
+     {who:"B", kr:"아니요, 괜찮아요.", ro:"a-ni-yo, gwaen-cha-na-yo", zh:"不用，没关系。"},
+     {who:"A", kr:"카드 돼요?", ro:"ka-deu dwae-yo", zh:"可以刷卡吗？"}
+   ],
+   vocab:[
+     {kr:"봉투", ro:"bong-tu", zh:"袋子"},
+     {kr:"필요하다", ro:"pi-ryo-ha-da", zh:"需要"},
+     {kr:"괜찮아요", ro:"gwaen-cha-na-yo", zh:"没关系/不用了"},
+     {kr:"카드", ro:"ka-deu", zh:"卡"},
+     {kr:"돼요?", ro:"dwae-yo", zh:"可以吗？"}
+   ],
+   tips:[
+     {t:"괜찮아요 超好用", p:"它能表示“没关系/不用了/还行/可以”。被让座、被问要不要袋子，都可以用它礼貌拒绝。"},
+     {t:"~ 돼요? = 可以…吗", p:"카드 돼요?（能刷卡吗）、여기 앉아도 돼요?（能坐这吗）。"}
+   ]},
+
+  {emoji:"🚇", title:"坐地铁问路", kr:"지하철 / 길 묻기", tags:["旅行"],
+   dialogue:[
+     {who:"A", kr:"실례합니다, 화장실이 어디예요?", ro:"sil-lye-ham-ni-da, hwa-jang-si-ri eo-di-ye-yo", zh:"打扰一下，洗手间在哪？"},
+     {who:"B", kr:"저쪽으로 가세요.", ro:"jeo-jjo-geu-ro ga-se-yo", zh:"往那边走。"},
+     {who:"A", kr:"강남역까지 어떻게 가요?", ro:"gang-nam-yeok-kka-ji eo-tteo-ke ga-yo", zh:"去江南站怎么走？"},
+     {who:"B", kr:"2호선을 타세요.", ro:"i-ho-seo-neul ta-se-yo", zh:"坐2号线。"},
+     {who:"A", kr:"감사합니다!", ro:"gam-sa-ham-ni-da", zh:"谢谢！"}
+   ],
+   vocab:[
+     {kr:"어디예요?", ro:"eo-di-ye-yo", zh:"在哪里？"},
+     {kr:"화장실", ro:"hwa-jang-sil", zh:"洗手间"},
+     {kr:"~까지", ro:"kka-ji", zh:"到…为止"},
+     {kr:"타다 / 타세요", ro:"ta-da / ta-se-yo", zh:"乘坐 / 请坐(乘)"},
+     {kr:"실례합니다", ro:"sil-lye-ham-ni-da", zh:"打扰一下"}
+   ],
+   tips:[
+     {t:"问位置：~이/가 어디예요?", p:"“…在哪里” = 名词 + 어디예요? 화장실이 어디예요?（洗手间在哪）。"},
+     {t:"实例합니다 开场", p:"想叫住陌生人、问路前先说 실례합니다（不好意思/打扰了），很礼貌。"}
+   ]},
+
+  {emoji:"📱", title:"加微信 / 联系方式", kr:"연락처 주고받기", tags:["交朋友"],
+   dialogue:[
+     {who:"A", kr:"우리 친구 해요!", ro:"u-ri chin-gu hae-yo", zh:"我们做朋友吧！"},
+     {who:"B", kr:"좋아요! 카톡 있어요?", ro:"jo-a-yo! ka-tok i-sseo-yo", zh:"好啊！你有 KakaoTalk 吗？"},
+     {who:"A", kr:"네, 아이디 알려주세요.", ro:"ne, a-i-di al-lyeo-ju-se-yo", zh:"有，告诉我你的 ID。"},
+     {who:"B", kr:"전화번호도 알려줄게요.", ro:"jeon-hwa-beon-ho-do al-lyeo-jul-ge-yo", zh:"电话号码也告诉你。"},
+     {who:"A", kr:"나중에 연락해요!", ro:"na-jung-e yeol-la-kae-yo", zh:"以后联系！"}
+   ],
+   vocab:[
+     {kr:"친구", ro:"chin-gu", zh:"朋友"},
+     {kr:"카톡", ro:"ka-tok", zh:"KakaoTalk(韩国微信)"},
+     {kr:"전화번호", ro:"jeon-hwa-beon-ho", zh:"电话号码"},
+     {kr:"알려주세요", ro:"al-lyeo-ju-se-yo", zh:"请告诉我"},
+     {kr:"연락해요", ro:"yeol-la-kae-yo", zh:"联系"}
+   ],
+   tips:[
+     {t:"있어요 / 없어요", p:"있어요=有/在，없어요=没有/不在。카톡 있어요?（有 Kakao 吗）。这对词使用率极高。"},
+     {t:"카톡 = 카카오톡", p:"韩国人几乎都用 KakaoTalk，相当于微信。年轻人交朋友先问 카톡 있어요?"}
+   ]},
+
+  {emoji:"🕐", title:"约时间见面", kr:"약속 잡기", tags:["社交"],
+   dialogue:[
+     {who:"A", kr:"내일 시간 있어요?", ro:"nae-il si-gan i-sseo-yo", zh:"明天有空吗？"},
+     {who:"B", kr:"네, 괜찮아요. 몇 시에 만나요?", ro:"ne, gwaen-cha-na-yo. myeot si-e man-na-yo", zh:"有，可以。几点见？"},
+     {who:"A", kr:"오후 세 시 어때요?", ro:"o-hu se si eo-ttae-yo", zh:"下午三点怎么样？"},
+     {who:"B", kr:"좋아요. 어디에서 만날까요?", ro:"jo-a-yo. eo-di-e-seo man-nal-kka-yo", zh:"好，在哪见？"},
+     {who:"A", kr:"역 앞에서 봐요!", ro:"yeo-gap-e-seo bwa-yo", zh:"在车站前见！"}
+   ],
+   vocab:[
+     {kr:"내일", ro:"nae-il", zh:"明天"},
+     {kr:"시간", ro:"si-gan", zh:"时间"},
+     {kr:"몇 시", ro:"myeot si", zh:"几点"},
+     {kr:"오후", ro:"o-hu", zh:"下午"},
+     {kr:"만나요", ro:"man-na-yo", zh:"见面"}
+   ],
+   tips:[
+     {t:"几点：固有数词 + 시", p:"点钟用固有数词：한 시(1点)、두 시(2点)、세 시(3点)… 分钟用汉字数词。这是初学者常错点。"},
+     {t:"오전 / 오후", p:"오전=上午，오후=下午。오후 세 시 = 下午三点。"}
+   ]},
+
+  {emoji:"☔", title:"聊天气", kr:"날씨 이야기", tags:["闲聊"],
+   dialogue:[
+     {who:"A", kr:"오늘 날씨 어때요?", ro:"o-neul nal-ssi eo-ttae-yo", zh:"今天天气怎么样？"},
+     {who:"B", kr:"좀 추워요. 바람도 불어요.", ro:"jom chu-wo-yo. ba-ram-do bu-reo-yo", zh:"有点冷，还刮风。"},
+     {who:"A", kr:"비가 올 것 같아요.", ro:"bi-ga ol geot ga-ta-yo", zh:"好像要下雨。"},
+     {who:"B", kr:"우산 가져가세요.", ro:"u-san ga-jyeo-ga-se-yo", zh:"带把伞去吧。"},
+     {who:"A", kr:"고마워요!", ro:"go-ma-wo-yo", zh:"谢谢！"}
+   ],
+   vocab:[
+     {kr:"날씨", ro:"nal-ssi", zh:"天气"},
+     {kr:"춥다 / 추워요", ro:"chup-da / chu-wo-yo", zh:"冷"},
+     {kr:"덥다 / 더워요", ro:"deop-da / deo-wo-yo", zh:"热"},
+     {kr:"비", ro:"bi", zh:"雨"},
+     {kr:"우산", ro:"u-san", zh:"雨伞"}
+   ],
+   tips:[
+     {t:"~ 것 같아요 = 好像…", p:"表示推测。비가 올 것 같아요（好像要下雨）。很自然的口语表达。"},
+     {t:"고마워요 vs 감사합니다", p:"两个都是谢谢。감사합니다 更正式，고마워요 对朋友/熟人更亲切。"}
+   ]},
+
+  {emoji:"🛍️", title:"逛街购物", kr:"쇼핑하기", tags:["实用"],
+   dialogue:[
+     {who:"A", kr:"이 옷 입어봐도 돼요?", ro:"i ot i-beo-bwa-do dwae-yo", zh:"这件衣服可以试穿吗？"},
+     {who:"B", kr:"네, 탈의실은 저기예요.", ro:"ne, ta-rui-si-reun jeo-gi-ye-yo", zh:"可以，试衣间在那边。"},
+     {who:"A", kr:"좀 더 큰 거 있어요?", ro:"jom deo keun geo i-sseo-yo", zh:"有大一点的吗？"},
+     {who:"B", kr:"이건 어때요?", ro:"i-geon eo-ttae-yo", zh:"这件怎么样？"},
+     {who:"A", kr:"이걸로 할게요.", ro:"i-geol-lo hal-ge-yo", zh:"我要这件。"}
+   ],
+   vocab:[
+     {kr:"옷", ro:"ot", zh:"衣服"},
+     {kr:"입어보다", ro:"i-beo-bo-da", zh:"试穿"},
+     {kr:"크다 / 작다", ro:"keu-da / jak-da", zh:"大 / 小"},
+     {kr:"더", ro:"deo", zh:"更"},
+     {kr:"이걸로 할게요", ro:"i-geol-lo hal-ge-yo", zh:"我要这个"}
+   ],
+   tips:[
+     {t:"~ 봐도 돼요? = 可以…试看吗", p:"动词词干 + 아/어 봐도 돼요? 입어봐도 돼요?(能试穿吗)、먹어봐도 돼요?(能尝吗)。"},
+     {t:"이걸로 할게요", p:"决定买/选某样东西时说这句，相当于“就要这个了”。"}
+   ]},
+
+  {emoji:"💊", title:"身体不舒服 / 药店", kr:"약국에서", tags:["应急"],
+   dialogue:[
+     {who:"A", kr:"어디가 아파요?", ro:"eo-di-ga a-pa-yo", zh:"哪里不舒服？"},
+     {who:"B", kr:"머리가 아파요.", ro:"meo-ri-ga a-pa-yo", zh:"头疼。"},
+     {who:"A", kr:"열도 있어요?", ro:"yeol-do i-sseo-yo", zh:"也发烧吗？"},
+     {who:"B", kr:"네, 조금요. 약 주세요.", ro:"ne, jo-geu-myo. yak ju-se-yo", zh:"是的，有点。请给点药。"},
+     {who:"A", kr:"하루 세 번 드세요.", ro:"ha-ru se beon deu-se-yo", zh:"一天吃三次。"}
+   ],
+   vocab:[
+     {kr:"아프다 / 아파요", ro:"a-peu-da / a-pa-yo", zh:"疼/不舒服"},
+     {kr:"머리", ro:"meo-ri", zh:"头"},
+     {kr:"배", ro:"bae", zh:"肚子"},
+     {kr:"열", ro:"yeol", zh:"发烧"},
+     {kr:"약", ro:"yak", zh:"药"}
+   ],
+   tips:[
+     {t:"부位 + 가 아파요 = …疼", p:"머리가 아파요(头疼)、배가 아파요(肚子疼)、목이 아파요(嗓子疼)。换个身体部位就能套用。"},
+     {t:"드세요 = 请吃/喝(敬语)", p:"먹다(吃)的敬语是 드시다。약 드세요=请吃药，밥 드세요=请用餐。"}
+   ]},
+
+  {emoji:"🚕", title:"打车", kr:"택시 타기", tags:["旅行"],
+   dialogue:[
+     {who:"A", kr:"어디로 가세요?", ro:"eo-di-ro ga-se-yo", zh:"去哪里？"},
+     {who:"B", kr:"이 주소로 가주세요.", ro:"i ju-so-ro ga-ju-se-yo", zh:"请去这个地址。"},
+     {who:"A", kr:"네, 알겠습니다.", ro:"ne, al-get-seum-ni-da", zh:"好的，明白了。"},
+     {who:"B", kr:"얼마나 걸려요?", ro:"eol-ma-na geol-lyeo-yo", zh:"要多久？"},
+     {who:"A", kr:"십 분쯤 걸려요.", ro:"sip bun-jjeum geol-lyeo-yo", zh:"大概十分钟。"}
+   ],
+   vocab:[
+     {kr:"주소", ro:"ju-so", zh:"地址"},
+     {kr:"가주세요", ro:"ga-ju-se-yo", zh:"请去/请开往"},
+     {kr:"알겠습니다", ro:"al-get-seum-ni-da", zh:"明白了"},
+     {kr:"얼마나", ro:"eol-ma-na", zh:"多少/多久"},
+     {kr:"걸려요", ro:"geol-lyeo-yo", zh:"花费(时间)"}
+   ],
+   tips:[
+     {t:"地点 + 로/으로 가주세요", p:"“请去某地” 把地址或地名说出来 + 가주세요。不会念地名就把手机地图给司机看。"},
+     {t:"알겠습니다", p:"“我明白了/知道了”。听懂对方时回这句，显得礼貌又地道。"}
+   ]},
+
+  {emoji:"🎵", title:"聊兴趣爱好", kr:"취미 이야기", tags:["交朋友"],
+   dialogue:[
+     {who:"A", kr:"취미가 뭐예요?", ro:"chwi-mi-ga mwo-ye-yo", zh:"你的爱好是什么？"},
+     {who:"B", kr:"저는 음악을 좋아해요.", ro:"jeo-neun eu-ma-geul jo-a-hae-yo", zh:"我喜欢音乐。"},
+     {who:"A", kr:"케이팝 좋아해요?", ro:"ke-i-pap jo-a-hae-yo", zh:"你喜欢 K-pop 吗？"},
+     {who:"B", kr:"네, 정말 좋아해요!", ro:"ne, jeong-mal jo-a-hae-yo", zh:"嗯，非常喜欢！"},
+     {who:"A", kr:"우리 같이 노래방 가요!", ro:"u-ri ga-chi no-rae-bang ga-yo", zh:"我们一起去唱歌(KTV)吧！"}
+   ],
+   vocab:[
+     {kr:"취미", ro:"chwi-mi", zh:"爱好"},
+     {kr:"좋아해요", ro:"jo-a-hae-yo", zh:"喜欢"},
+     {kr:"음악", ro:"eu-mak", zh:"音乐"},
+     {kr:"같이", ro:"ga-chi", zh:"一起"},
+     {kr:"노래방", ro:"no-rae-bang", zh:"练歌房(KTV)"}
+   ],
+   tips:[
+     {t:"~을/를 좋아해요 = 喜欢…", p:"宾语 + 을/를 + 좋아해요。음악을 좋아해요(喜欢音乐)、영화를 좋아해요(喜欢电影)。"},
+     {t:"같이 ~요 = 一起…吧", p:"우리 같이 가요(我们一起去吧)。约人做事的高频句型。"}
+   ]},
+
+  {emoji:"🙏", title:"道歉与感谢", kr:"사과와 감사", tags:["礼貌必备"],
+   dialogue:[
+     {who:"A", kr:"늦어서 죄송해요.", ro:"neu-jeo-seo joe-song-hae-yo", zh:"来晚了，对不起。"},
+     {who:"B", kr:"괜찮아요. 신경 쓰지 마세요.", ro:"gwaen-cha-na-yo. sin-gyeong sseu-ji ma-se-yo", zh:"没关系，别在意。"},
+     {who:"A", kr:"도와줘서 고마워요.", ro:"do-wa-jwo-seo go-ma-wo-yo", zh:"谢谢你帮我。"},
+     {who:"B", kr:"별말씀을요.", ro:"byeol-mal-sseu-meu-ryo", zh:"不客气。"},
+     {who:"A", kr:"다음에 또 만나요.", ro:"da-eu-me tto man-na-yo", zh:"下次再见。"}
+   ],
+   vocab:[
+     {kr:"죄송해요", ro:"joe-song-hae-yo", zh:"对不起(礼貌)"},
+     {kr:"미안해요", ro:"mi-an-hae-yo", zh:"对不起(平辈)"},
+     {kr:"고마워요", ro:"go-ma-wo-yo", zh:"谢谢"},
+     {kr:"별말씀을요", ro:"byeol-mal-sseu-meu-ryo", zh:"不客气"},
+     {kr:"다음에", ro:"da-eu-me", zh:"下次"}
+   ],
+   tips:[
+     {t:"죄송해요 vs 미안해요", p:"죄송해요 更正式(对长辈/陌生人)，미안해요 对朋友。不确定就用 죄송해요 更保险。"},
+     {t:"~아/어서 = 因为…", p:"늦어서(因为迟到)、도와줘서(因为帮忙)。原因 + 결果，常和 죄송/고마워요 搭配。"}
+   ]},
+
+  {emoji:"🏨", title:"酒店入住", kr:"호텔 체크인", tags:["旅行"],
+   dialogue:[
+     {who:"A", kr:"체크인하고 싶어요.", ro:"che-keu-in-ha-go si-peo-yo", zh:"我想办理入住。"},
+     {who:"B", kr:"예약하셨어요?", ro:"ye-ya-ka-syeo-sseo-yo", zh:"您预约了吗？"},
+     {who:"A", kr:"네, 이박 예약했어요.", ro:"ne, i-bak ye-ya-kae-sseo-yo", zh:"是的，订了两晚。"},
+     {who:"B", kr:"여권 좀 보여주세요.", ro:"yeo-gwon jom bo-yeo-ju-se-yo", zh:"请出示一下护照。"},
+     {who:"A", kr:"와이파이 비밀번호가 뭐예요?", ro:"wa-i-pa-i bi-mil-beon-ho-ga mwo-ye-yo", zh:"WiFi 密码是多少？"}
+   ],
+   vocab:[
+     {kr:"예약", ro:"ye-yak", zh:"预约"},
+     {kr:"여권", ro:"yeo-gwon", zh:"护照"},
+     {kr:"~박", ro:"bak", zh:"…晚(住宿)"},
+     {kr:"와이파이", ro:"wa-i-pa-i", zh:"WiFi"},
+     {kr:"비밀번호", ro:"bi-mil-beon-ho", zh:"密码"}
+   ],
+   tips:[
+     {t:"~고 싶어요 = 想要…", p:"动词词干 + 고 싶어요。체크인하고 싶어요(想入住)、쉬고 싶어요(想休息)。表达愿望的核心句型。"},
+     {t:"보여주세요 = 请给我看", p:"여권 보여주세요(请出示护照)、사진 보여주세요(给我看看照片)。"}
+   ]}
+];
+
+/* ============== 语音 ============== */
+let koVoice = null;
+function pickVoice(){
+  const vs = speechSynthesis.getVoices();
+  koVoice = vs.find(v=>/ko(-|_)?KR/i.test(v.lang)) || vs.find(v=>/^ko/i.test(v.lang)) || null;
+  document.getElementById('ttsWarn').style.display = koVoice ? 'none' : 'block';
+}
+if('speechSynthesis' in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+} else {
+  document.getElementById('ttsWarn').style.display = 'block';
+}
+
+let speakQueue = [];
+function speak(text, btn){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  clearSpeaking();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ko-KR';
+  if(koVoice) u.voice = koVoice;
+  u.rate = parseFloat(document.getElementById('speedSel').value);
+  if(btn){ btn.classList.add('speaking'); u.onend = ()=>btn.classList.remove('speaking'); u.onerror=()=>btn.classList.remove('speaking'); }
+  speechSynthesis.speak(u);
+}
+function clearSpeaking(){ document.querySelectorAll('.speaking').forEach(b=>b.classList.remove('speaking')); }
+
+function playAll(){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const scene = SCENES[idx];
+  const rate = parseFloat(document.getElementById('speedSel').value);
+  const btns = [...document.querySelectorAll('.line .play')];
+  scene.dialogue.forEach((d,i)=>{
+    const u = new SpeechSynthesisUtterance(d.kr);
+    u.lang='ko-KR'; if(koVoice)u.voice=koVoice; u.rate=rate;
+    u.onstart=()=>{ clearSpeaking(); if(btns[i]) btns[i].classList.add('speaking'); btns[i]?.scrollIntoView({block:'center',behavior:'smooth'}); };
+    u.onend=()=>{ if(btns[i]) btns[i].classList.remove('speaking'); };
+    speechSynthesis.speak(u);
+  });
+}
+
+/* ============== 渲染 ============== */
+function dayIndex(offset){
+  const epoch = new Date(2026,0,1);
+  const today = new Date();
+  const diff = Math.floor((today - epoch)/86400000) + offset;
+  let i = diff % SCENES.length;
+  if(i<0) i += SCENES.length;
+  return i;
+}
+let offset = 0;
+let idx = dayIndex(0);
+
+function render(){
+  idx = dayIndex(offset);
+  const s = SCENES[idx];
+
+  document.getElementById('sceneHead').innerHTML =
+    `<div class="emoji">${s.emoji}</div>
+     <h1>${s.title}</h1>
+     <div class="krtitle">${s.kr}</div>
+     <div class="meta">${s.tags.map(t=>`<span class="tag">#${t}</span>`).join('')}</div>`;
+
+  document.getElementById('dialogue').innerHTML = s.dialogue.map(d=>
+    `<div class="line">
+       <div class="who ${d.who}">${d.who}</div>
+       <div class="bubble">
+         <div class="kr">${d.kr}</div>
+         <div class="ro">${d.ro}</div>
+         <div class="zh">${d.zh}</div>
+       </div>
+       <button class="play" data-kr="${encodeURIComponent(d.kr)}">🔊</button>
+     </div>`).join('');
+
+  document.getElementById('vocab').innerHTML = s.vocab.map(v=>
+    `<div class="vocab">
+       <div>
+         <div class="vkr">${v.kr}</div>
+         <div class="vro">${v.ro}</div>
+       </div>
+       <div class="vzh">${v.zh}</div>
+       <button class="vplay" data-kr="${encodeURIComponent(v.kr)}">🔊</button>
+     </div>`).join('');
+
+  document.getElementById('tips').innerHTML = s.tips.map(t=>
+    `<div class="tip"><b>${t.t}</b><p>${t.p}</p></div>`).join('');
+
+  const total = SCENES.length;
+  document.getElementById('counter').textContent = `第 ${idx+1} / ${total} 场景`;
+  const d = new Date(); d.setDate(d.getDate()+offset);
+  document.getElementById('dateBtn').textContent = offset===0 ? '今天' : `${d.getMonth()+1}月${d.getDate()}日`;
+
+  bindPlay();
+}
+function bindPlay(){
+  document.querySelectorAll('[data-kr]').forEach(b=>{
+    b.onclick = ()=> speak(decodeURIComponent(b.dataset.kr), b);
+  });
+}
+
+document.getElementById('playAll').onclick = playAll;
+document.getElementById('stopBtn').onclick = ()=>{ speechSynthesis.cancel(); clearSpeaking(); };
+document.getElementById('prevBtn').onclick = ()=>{ speechSynthesis.cancel(); offset--; render(); window.scrollTo({top:0,behavior:'smooth'}); };
+document.getElementById('nextBtn').onclick = ()=>{ speechSynthesis.cancel(); offset++; render(); window.scrollTo({top:0,behavior:'smooth'}); };
+document.getElementById('todayBtn').onclick = ()=>{ speechSynthesis.cancel(); offset=0; render(); window.scrollTo({top:0,behavior:'smooth'}); };
+
+/* ============== 字母表 ============== */
+// say=实际朗读用的字（单字母TTS常读不出，用代表音节），ex=拼读示例
+const VOWELS = [
+  {g:"ㅏ",ro:"a",say:"아",ex:"아빠 爸爸"},{g:"ㅑ",ro:"ya",say:"야",ex:"야구 棒球"},
+  {g:"ㅓ",ro:"eo",say:"어",ex:"어머니 妈妈"},{g:"ㅕ",ro:"yeo",say:"여",ex:"여자 女子"},
+  {g:"ㅗ",ro:"o",say:"오",ex:"오이 黄瓜"},{g:"ㅛ",ro:"yo",say:"요",ex:"요리 料理"},
+  {g:"ㅜ",ro:"u",say:"우",ex:"우유 牛奶"},{g:"ㅠ",ro:"yu",say:"유",ex:"우유 牛奶"},
+  {g:"ㅡ",ro:"eu",say:"으",ex:"드라마 电视剧"},{g:"ㅣ",ro:"i",say:"이",ex:"이름 名字"}
+];
+const VOWELS2 = [
+  {g:"ㅐ",ro:"ae",say:"애",ex:"개 狗"},{g:"ㅒ",ro:"yae",say:"얘",ex:"얘기 聊天"},
+  {g:"ㅔ",ro:"e",say:"에",ex:"네 是"},{g:"ㅖ",ro:"ye",say:"예",ex:"예 是的"},
+  {g:"ㅘ",ro:"wa",say:"와",ex:"사과 苹果"},{g:"ㅙ",ro:"wae",say:"왜",ex:"왜 为什么"},
+  {g:"ㅚ",ro:"oe",say:"외",ex:"회사 公司"},{g:"ㅝ",ro:"wo",say:"워",ex:"뭐 什么"},
+  {g:"ㅞ",ro:"we",say:"웨",ex:"웨이터 服务员"},{g:"ㅟ",ro:"wi",say:"위",ex:"가위 剪刀"},
+  {g:"ㅢ",ro:"ui",say:"의",ex:"의자 椅子"}
+];
+const CONS = [
+  {g:"ㄱ",ro:"g/k",say:"가",ex:"가방 包"},{g:"ㄴ",ro:"n",say:"나",ex:"나 我"},
+  {g:"ㄷ",ro:"d/t",say:"다",ex:"다리 腿/桥"},{g:"ㄹ",ro:"r/l",say:"라",ex:"라면 拉面"},
+  {g:"ㅁ",ro:"m",say:"마",ex:"엄마 妈妈"},{g:"ㅂ",ro:"b/p",say:"바",ex:"바다 海"},
+  {g:"ㅅ",ro:"s",say:"사",ex:"사람 人"},{g:"ㅇ",ro:"-/ng",say:"아",ex:"开头不发音"},
+  {g:"ㅈ",ro:"j",say:"자",ex:"자동차 汽车"},{g:"ㅊ",ro:"ch",say:"차",ex:"차 茶/车"},
+  {g:"ㅋ",ro:"k",say:"카",ex:"카드 卡"},{g:"ㅌ",ro:"t",say:"타",ex:"타조 鸵鸟"},
+  {g:"ㅍ",ro:"p",say:"파",ex:"파 葱"},{g:"ㅎ",ro:"h",say:"하",ex:"하늘 天空"}
+];
+const CONS2 = [
+  {g:"ㄲ",ro:"kk",say:"까",ex:"꼬리 尾巴"},{g:"ㄸ",ro:"tt",say:"따",ex:"딸기 草莓"},
+  {g:"ㅃ",ro:"pp",say:"빠",ex:"아빠 爸爸"},{g:"ㅆ",ro:"ss",say:"싸",ex:"싸다 便宜"},
+  {g:"ㅉ",ro:"jj",say:"짜",ex:"가짜 假的"}
+];
+function renderAlpha(){
+  const cell = a => `<button class="cell" data-say="${encodeURIComponent(a.say)}">
+      <div class="glyph">${a.g}</div><div class="cro">${a.ro}</div><div class="cex">${a.ex}</div></button>`;
+  document.getElementById('vowels').innerHTML  = VOWELS.map(cell).join('');
+  document.getElementById('vowels2').innerHTML = VOWELS2.map(cell).join('');
+  document.getElementById('cons').innerHTML    = CONS.map(cell).join('');
+  document.getElementById('cons2').innerHTML   = CONS2.map(cell).join('');
+  document.querySelectorAll('.cell').forEach(c=>{
+    c.onclick = ()=>{ speak(decodeURIComponent(c.dataset.say), c); };
+  });
+}
+
+/* ============== Tab 切换 ============== */
+function switchTab(which){
+  speechSynthesis.cancel(); clearSpeaking();
+  const daily = which==='daily';
+  document.getElementById('viewDaily').style.display = daily ? '' : 'none';
+  document.getElementById('viewAlpha').style.display = daily ? 'none' : '';
+  document.getElementById('navbar').style.display = daily ? 'flex' : 'none';
+  document.getElementById('tabDaily').classList.toggle('active', daily);
+  document.getElementById('tabAlpha').classList.toggle('active', !daily);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.getElementById('tabDaily').onclick = ()=>switchTab('daily');
+document.getElementById('tabAlpha').onclick = ()=>switchTab('alpha');
+
+renderAlpha();
+render();
+</script>
+</body>
+</html>
